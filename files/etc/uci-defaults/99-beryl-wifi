@@ -37,8 +37,22 @@ radios=$(uci show wireless 2>/dev/null \
 	| sed -n 's/^wireless\.\(radio[0-9]*\)=wifi-device$/\1/p')
 [ -n "$radios" ] || { logger -t beryl-wifi "no radios yet; will retry"; exit 1; }
 
-# Replace any auto-generated interfaces with our hardened AP on every radio.
-while uci -q delete wireless.@wifi-iface[0]; do :; done
+# Drop only the interfaces 'wifi config' auto-generates (default_radioN, an
+# open "OpenWrt" AP). uci-defaults also run on the first boot after a
+# sysupgrade that keeps settings, so everything else -- notably travelmate's
+# client (STA) uplinks and any AP already configured -- must survive.
+for s in $(uci show wireless | sed -n 's/^wireless\.\(default_radio[0-9]*\)=wifi-iface$/\1/p'); do
+	uci delete wireless."${s}"
+done
+
+# True if radio $1 already carries an AP interface.
+has_ap() {
+	for s in $(uci show wireless | sed -n 's/^wireless\.\([^.]*\)=wifi-iface$/\1/p'); do
+		[ "$(uci -q get wireless."${s}".device)" = "$1" ] || continue
+		[ "$(uci -q get wireless."${s}".mode)" = "ap" ] && return 0
+	done
+	return 1
+}
 
 idx=0
 for radio in $radios; do
@@ -51,6 +65,10 @@ for radio in $radios; do
 		*usb*) continue ;;
 	esac
 
+	# Kept settings: the radio already has its AP, leave it as configured.
+	has_ap "${radio}" && continue
+
+	while uci -q get wireless."wifinet${idx}" >/dev/null; do idx=$((idx + 1)); done
 	name="wifinet${idx}"
 	uci set wireless."${name}"=wifi-iface
 	uci set wireless."${name}".device="${radio}"
