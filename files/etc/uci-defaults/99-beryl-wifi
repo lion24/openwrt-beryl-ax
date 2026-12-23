@@ -68,6 +68,18 @@ for radio in $radios; do
 	# Kept settings: the radio already has its AP, leave it as configured.
 	has_ap "${radio}" && continue
 
+	# 5 GHz: 40 MHz instead of the generated 80 MHz (more robust next to a USB
+	# uplink adapter, little real cost behind a travel uplink), and automatic
+	# channel selection at startup among the non-DFS channels 36-48, so the AP
+	# comes up instantly and avoids the busiest channel at each location.
+	if [ "$(uci -q get wireless."${radio}".band)" = "5g" ]; then
+		uci set wireless."${radio}".htmode='HE40'
+		uci set wireless."${radio}".channel='auto'
+		uci -q delete wireless."${radio}".channels
+		uci add_list wireless."${radio}".channels='36-48'
+		uci set wireless."${radio}".acs_exclude_dfs='1'
+	fi
+
 	while uci -q get wireless."wifinet${idx}" >/dev/null; do idx=$((idx + 1)); done
 	name="wifinet${idx}"
 	uci set wireless."${name}"=wifi-iface
