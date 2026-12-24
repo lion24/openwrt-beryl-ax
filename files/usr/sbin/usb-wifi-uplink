@@ -15,9 +15,10 @@
 #   - travelmate's trm_radio, set to the USB radio(s) present, so travelmate
 #     never manages the built-in AP radios. Nothing runs on unplug: with no
 #     adapter in, trm_radio keeps naming the last one until the next plug-in;
-#   - a scan_list with every frequency the adapter supports, if it has none:
-#     wifi-scripts otherwise limits a station to the radio's single 'band', so
-#     a dual-band adapter could never join a 2.4 GHz uplink.
+#   - for every USB radio in trm_radio that has none, a scan_list with every
+#     frequency the adapter supports: wifi-scripts otherwise limits a station
+#     to the radio's single 'band', so a dual-band adapter could never join a
+#     2.4 GHz uplink.
 #
 # An uplink whose SSID/BSSID already exists on the target radio is left where
 # it is. Built-in (non-USB) radios are never touched.
@@ -68,12 +69,13 @@ phy_radio() {
 	return 1
 }
 
-# USB adapters present, and the radio the uplinks go to (the first one). On a
-# hot-plug, 10-wifi-detect has normally generated the section already; wait a
-# little in case 'wifi config' is still running.
+# USB adapters present (radios, and radio:phy pairs for the scan_list), and
+# the radio the uplinks go to (the first one). On a hot-plug, 10-wifi-detect
+# has normally generated the section already; wait a little in case
+# 'wifi config' is still running.
 target=""
-tphy=""
 present=""
+pairs=""
 for p in /sys/class/ieee80211/*; do
 	[ -e "$p" ] || continue
 	case "$(readlink -f "$p/device")" in
@@ -92,9 +94,8 @@ for p in /sys/class/ieee80211/*; do
 		continue
 	fi
 	present="${present:+$present }$r"
-	[ -n "$target" ] && continue
-	target="$r"
-	tphy="$phy"
+	pairs="${pairs:+$pairs }$r:$phy"
+	[ -n "$target" ] || target="$r"
 done
 [ -n "$target" ] || exit 0
 
@@ -152,7 +153,10 @@ if uci -q get travelmate.global >/dev/null; then
 	fi
 fi
 
-if [ -z "$(uci -q get wireless."$target".scan_list)" ]; then
+for pair in $pairs; do
+	r="${pair%%:*}"
+	phy="${pair#*:}"
+	[ -z "$(uci -q get wireless."$r".scan_list)" ] || continue
 	# shellcheck disable=SC2016 # ${ARGV[0]} is a ucode template literal
 	freqs="$(ucode -l nl80211 -l fs -e '
 		let idx = +fs.readfile(`/sys/class/ieee80211/${ARGV[0]}/index`);
@@ -162,17 +166,17 @@ if [ -z "$(uci -q get wireless."$target".scan_list)" ]; then
 			for (let f in (band?.freqs ?? []))
 				if (!f.disabled)
 					print(f.freq, "\n");
-	' "$tphy" 2>/dev/null)"
+	' "$phy" 2>/dev/null)"
 	if [ -n "$freqs" ]; then
 		for f in $freqs; do
-			uci add_list wireless."$target".scan_list="$f"
+			uci add_list wireless."$r".scan_list="$f"
 		done
 		changed=1
-		log "$target: scan_list set ($(echo "$freqs" | wc -l) frequencies)"
+		log "$r: scan_list set ($(echo "$freqs" | wc -l) frequencies)"
 	else
-		log "$target: could not read the frequencies of $tphy; scan_list not set"
+		log "$r: could not read the frequencies of $phy; scan_list not set"
 	fi
-fi
+done
 
 if [ -n "$changed" ]; then
 	uci commit wireless
