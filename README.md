@@ -52,7 +52,7 @@ The image is intended to include:
 - WireGuard support;
 - USB utilities;
 - USB Wi-Fi drivers for the Alfa AWUS036ACM (MT7612U) and Panda Wireless
-  adapters (Ralink rt2800usb, MediaTek MT7610U);
+  adapters (Ralink rt2800usb, e.g. the PAU09);
 - hot-swapping between those adapters: when one is plugged in, a hotplug
   script moves Travelmate's saved uplinks to it (`/usr/sbin/usb-wifi-uplink`,
   also runnable by hand);
