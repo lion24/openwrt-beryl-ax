@@ -94,6 +94,11 @@ for radio in $radios; do
 done
 
 uci commit wireless
+
+# A USB uplink adapter plugged in at first boot raised its hotplug event before
+# this config existed: bind travelmate's uplinks and trm_radio to it now.
+[ -x /usr/sbin/usb-wifi-uplink ] && /usr/sbin/usb-wifi-uplink --no-apply
+
 wifi reload
 
 exit 0

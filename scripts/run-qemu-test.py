@@ -9,7 +9,8 @@ verify:
   * the system boots all the way to a root shell;
   * the uci-defaults overlay applied (hostname + LAN address);
   * LuCI's web server (uhttpd) is running;
-  * the key userspace packages we selected are installed.
+  * the key userspace packages we selected are installed;
+  * the USB uplink hot-swap helper is installed and harmless without radios.
 
 This validates the Beryl AX *configuration and package selection*. It does
 NOT validate the MT7981 kernel, device tree, or Wi-Fi drivers -- those are
@@ -169,6 +170,16 @@ def main():
         check(
             "wireguard tools (wg) installed",
             "command -v wg >/dev/null",
+        )
+        check(
+            "USB uplink hot-swap installed (helper + ieee80211 hotplug)",
+            "[ -x /usr/sbin/usb-wifi-uplink ] && "
+            "[ -f /etc/hotplug.d/ieee80211/20-usb-uplink ]",
+        )
+        check(
+            "usb-wifi-uplink is a clean no-op without a USB radio",
+            "/usr/sbin/usb-wifi-uplink --no-apply && "
+            '[ -z "$(uci changes wireless)$(uci changes travelmate)" ]',
         )
         check(
             "userspace tools installed (curl htop tcpdump iperf3 nano lsof)",

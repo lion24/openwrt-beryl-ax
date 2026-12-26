@@ -1,0 +1,16 @@
+#!/bin/sh
+#
+# A USB Wi-Fi adapter appeared: rebind travelmate's uplinks to it.
+#
+# Runs after 10-wifi-detect, which generates the adapter's wifi-device section
+# ('wifi config'). hotplug-call sources this in a subshell, so 'exit' only ends
+# this script. The work is in /usr/sbin/usb-wifi-uplink.
+
+[ "$ACTION" = "add" ] || exit 0
+
+case "$(readlink -f "/sys/class/ieee80211/${DEVICENAME}/device")" in
+	*/usb*) ;;
+	*) exit 0 ;;
+esac
+
+/usr/sbin/usb-wifi-uplink
