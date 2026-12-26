@@ -31,7 +31,7 @@ kmod-mt76-usb
 kmod-mt76x2u
 # Panda Wireless USB adapters (swapped with the Alfa on the single USB port;
 # /usr/sbin/usb-wifi-uplink rebinds travelmate's uplinks on hot-plug)
-#   Ralink RT2870/RT3070/RT5372/RT5572 (e.g. PAU09 N600) -> rt2800usb
+#   Ralink RT2870/RT3070/RT5372/RT5572/RT5592 (e.g. PAU09 N600) -> rt2800usb
 kmod-rt2800-usb
 kmod-rt2800-lib
 
