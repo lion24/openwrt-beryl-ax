@@ -96,6 +96,12 @@ for f in "${UCI_DEFAULTS_DIR}"/*; do
 done
 [ -n "${found_defaults}" ] || fail "no uci-defaults scripts found in ${UCI_DEFAULTS_DIR}"
 
+# --- shell scripts in the overlay (hotplug, helpers, init, uci-defaults) ----
+echo "-- linting overlay shell scripts"
+"${SCRIPT_DIR}/lint-shell.sh" "${WORK_DIR}/files" \
+  || fail "overlay shell scripts failed lint (see above)"
+ok "overlay shell scripts pass syntax/shellcheck"
+
 # --- report kernel version for visibility ---------------------------------
 KVER="$(grep -E '^kernel ' "${MANIFEST}" | awk '{print $3}' | head -n 1 || true)"
 [ -n "${KVER}" ] && echo "  info: kernel version in image: ${KVER}"

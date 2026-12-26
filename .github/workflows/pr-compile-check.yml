@@ -1,7 +1,8 @@
 name: PR compile check
 
-# Pull-request gate: verify the gl-fan package compiles successfully against
-# the real OpenWrt SDK (musl cross-toolchain for mediatek/filogic).
+# Pull-request gate: lint the overlay shell scripts and verify the gl-fan
+# package compiles successfully against the real OpenWrt SDK (musl
+# cross-toolchain for mediatek/filogic).
 # It builds NO firmware artifacts and does not run the ImageBuilder; the full
 # image build lives in build-openwrt.yml.
 
@@ -31,6 +32,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Lint overlay shell scripts (syntax + shellcheck)
+        run: REQUIRE_SHELLCHECK=1 ./scripts/lint-shell.sh files
 
       - name: Install build dependencies
         run: |
