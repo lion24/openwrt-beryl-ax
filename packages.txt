@@ -35,6 +35,19 @@ kmod-mt76x2u
 kmod-rt2800-usb
 kmod-rt2800-lib
 
+# P2P (e.g. RustDesk) between LAN clients: a client can ask the router for a
+# port mapping via UPnP/NAT-PMP instead of configuring one by hand.
+# Ships disabled (option enabled '0' in the package's own default
+# /etc/config/upnpd), same as stock OpenWrt and this image's own convention of
+# never opening anything on the untrusted uplink by default. secure_mode and
+# the 1024-65535 port restriction are already the package default too; a user
+# turns it on in LuCI (Services -> UPnP) or 'uci set upnpd.config.enabled=1'.
+# True full-cone NAT (kmod-nft-fullcone / firewall4 'fullcone') is an
+# ImmortalWrt-only patch set, not available on the stock OpenWrt feed this
+# image builds from, so it is not included.
+miniupnpd-nftables
+luci-app-upnp
+
 gl-fan
 
 lm-sensors
