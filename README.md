@@ -64,6 +64,12 @@ The image is intended to include:
   (LuCI -> Services -> UPnP, or `uci set upnpd.config.enabled=1`). When on,
   the package's own defaults already apply `secure_mode` (a client can only
   map its own address) and restrict mapped ports to 1024-65535.
+  STUN is preconfigured (`stun.l.google.com:19302`): behind a hotel or home
+  NAT the uplink address is private, and miniupnpd would otherwise refuse
+  every mapping. With STUN it learns the public address and enables
+  forwarding only when the outer NAT lets inbound connections through, which
+  makes a mapped port reachable from the internet, not just the uplink
+  network. It re-checks on every start and uplink address change.
   True full-cone NAT (`kmod-nft-fullcone` / firewall4's `fullcone` option) is
   an ImmortalWrt-only patch set, not available on the stock OpenWrt feed this
   image builds from, so P2P apps fall back to a relay more often than they

@@ -1,0 +1,26 @@
+#!/bin/sh
+#
+# Preconfigure STUN for miniupnpd. UPnP itself stays as the package ships it:
+# disabled. Only once someone enables it does this matter.
+#
+# A travel router's uplink address is almost always private (hotel, hotspot,
+# another home router), so without STUN miniupnpd refuses every mapping
+# ("Reserved / private IP address ... Port forwarding is impossible"). With
+# STUN it asks a public STUN server for the real public address and whether
+# the outer NAT lets inbound connections through; it enables port forwarding
+# only if it does, and re-checks whenever it starts or the uplink address
+# changes.
+#
+# uci-defaults also run on the first boot after a sysupgrade that keeps
+# settings, so each option is set only if it was never set: a user's own
+# choice (e.g. use_stun=0) survives upgrades.
+
+uci -q get upnpd.config >/dev/null || exit 0
+
+[ -n "$(uci -q get upnpd.config.use_stun)" ] || uci set upnpd.config.use_stun='1'
+[ -n "$(uci -q get upnpd.config.stun_host)" ] || uci set upnpd.config.stun_host='stun.l.google.com'
+[ -n "$(uci -q get upnpd.config.stun_port)" ] || uci set upnpd.config.stun_port='19302'
+
+uci commit upnpd
+
+exit 0
