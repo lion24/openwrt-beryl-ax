@@ -56,7 +56,23 @@ The image is intended to include:
 - hot-swapping between those adapters: when one is plugged in, a hotplug
   script moves Travelmate's saved uplinks to it (`/usr/sbin/usb-wifi-uplink`,
   also runnable by hand);
-- a small first-boot configuration for travel-router defaults.
+- a small first-boot configuration for travel-router defaults;
+- UPnP/NAT-PMP (`miniupnpd-nftables`, `luci-app-upnp`) so LAN clients can ask
+  for a port mapping instead of configuring one by hand, for P2P apps such as
+  RustDesk. Ships **disabled**, same as stock OpenWrt: a LAN device can only
+  be reached from the untrusted uplink network after someone turns this on
+  (LuCI -> Services -> UPnP, or `uci set upnpd.config.enabled=1`). When on,
+  the package's own defaults already apply `secure_mode` (a client can only
+  map its own address) and restrict mapped ports to 1024-65535.
+  True full-cone NAT (`kmod-nft-fullcone` / firewall4's `fullcone` option) is
+  an ImmortalWrt-only patch set, not available on the stock OpenWrt feed this
+  image builds from, so P2P apps fall back to a relay more often than they
+  would with it;
+- higher UDP conntrack timeouts (`/etc/sysctl.d/90-p2p-conntrack.conf`:
+  120s unreplied / 300s established, above stock OpenWrt's own 60s/180s) so
+  the first packets of a P2P hole-punch, and long-idle tunnel keepalives,
+  don't get dropped from connection tracking before a reply or the next
+  keepalive arrives.
 
 ## What this project is not
 
