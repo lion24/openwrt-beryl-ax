@@ -182,6 +182,12 @@ def main():
             '[ -z "$(uci changes wireless)$(uci changes travelmate)" ]',
         )
         check(
+            "UPnP ships disabled, with STUN preconfigured",
+            '[ "$(uci -q get upnpd.config.enabled)" = 0 ] && '
+            '[ "$(uci -q get upnpd.config.use_stun)" = 1 ] && '
+            '[ -n "$(uci -q get upnpd.config.stun_host)" ]',
+        )
+        check(
             "userspace tools installed (curl htop tcpdump iperf3 nano lsof)",
             "m=0; for b in curl htop tcpdump iperf3 nano lsof; do "
             "command -v $b >/dev/null || m=1; done; [ $m -eq 0 ]",

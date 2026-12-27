@@ -42,6 +42,8 @@ kmod-rt2800-lib
 # never opening anything on the untrusted uplink by default. secure_mode and
 # the 1024-65535 port restriction are already the package default too; a user
 # turns it on in LuCI (Services -> UPnP) or 'uci set upnpd.config.enabled=1'.
+# STUN is preconfigured by uci-defaults/99-beryl-upnp so forwarding works when
+# the outer NAT allows it.
 # True full-cone NAT (kmod-nft-fullcone / firewall4 'fullcone') is an
 # ImmortalWrt-only patch set, not available on the stock OpenWrt feed this
 # image builds from, so it is not included.
